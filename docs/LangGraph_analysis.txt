@@ -1,0 +1,28 @@
+Analysis of LangGraph学习指南.md
+Total lines: 1038
+Lines with replacement chars: 0
+Clean lines: 1038
+
+=== CLEAN LINES (first 20) ===
+L1: # LangGraph 瀛︿範鎸囧崡 鈥?鍩轰簬 MindNote 椤圭洰
+L2: 
+L3: > 鏈枃妗ｅ熀浜庨」鐩疄闄呬唬鐮侊紝姣忎釜闃舵閮芥湁瀵瑰簲鐨勬枃浠惰矾寰勫拰浠ｇ爜绀轰緥銆?
+L4: ## 鐩綍
+L5: 
+L6: 1. [姒傚康鐞嗚В锛歀angGraph vs 浣犵幇鍦ㄧ殑浠ｇ爜](#1-姒傚康鐞嗚В)
+L7: 2. [鐜鍑嗗](#2-鐜鍑嗗)
+L8: 3. [闃舵 1锛氱敤 create_react_agent 鏇挎崲 AgentExecutor锛堝叆闂級](#3-闃舵-1鍏ラ棬)
+L9: 4. [闃舵 2锛氳嚜瀹氫箟 StateGraph锛堣繘闃讹級](#4-闃舵-2杩涢樁)
+L10: 5. [闃舵 3锛歊AG 绠￠亾寤烘ā涓哄浘锛堣繘闃讹級](#5-闃舵-3杩涢樁)
+L11: 6. [闃舵 4锛氬 Agent 鍗忎綔锛堥珮绾э級](#6-闃舵-4楂樼骇)
+L12: 7. [闃舵 5锛欻uman-in-the-loop锛堥珮绾э級](#7-闃舵-5楂樼骇)
+L13: 8. [闃舵 6锛欳heckpointer 鏇挎崲 session_manager锛堥珮绾э級](#8-闃舵-6楂樼骇)
+L14: 9. [璋冭瘯鎶€宸(#9-璋冭瘯鎶€宸?
+L15: 
+L16: ---
+L17: 
+L18: ## 1. 姒傚康鐞嗚В
+L19: 
+L20: ### 浣犵幇鍦ㄧ殑 Agent 鏋舵瀯
+
+=== GARBLED LINES (first 20) ===

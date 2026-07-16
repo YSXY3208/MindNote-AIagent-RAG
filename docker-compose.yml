@@ -1,0 +1,127 @@
+version: '3.8'
+
+services:
+  # MySQL 数据库
+  mysql:
+    image: mysql:8.0
+    container_name: mindnote-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-123456}
+      MYSQL_DATABASE: chat_history
+      MYSQL_USER: ${MYSQL_USER:-root}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-123456}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+    networks:
+      - mindnote-network
+
+  # Redis 缓存
+  redis:
+    image: redis:7-alpine
+    container_name: mindnote-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      timeout: 5s
+      retries: 3
+    networks:
+      - mindnote-network
+
+  # Django 用户服务
+  django:
+    build:
+      context: ./DjangoUserService
+      dockerfile: Dockerfile
+    container_name: mindnote-django
+    environment:
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_NAME=user_service
+      - DB_USER=${MYSQL_USER:-root}
+      - DB_PASSWORD=${MYSQL_PASSWORD:-123456}
+      - REDIS_CACHE_URL=redis://redis:6379/1
+      - JWT_SECRET_KEY=${SECRET_KEY:-MY_JWT_SECRET_KEY}
+    ports:
+      - "8001:8001"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./DjangoUserService:/app
+      - django_media:/app/media
+    networks:
+      - mindnote-network
+
+  # FastAPI 后端服务
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mindnote-backend
+    environment:
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - MYSQL_USER=${MYSQL_USER:-root}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-123456}
+      - MYSQL_DATABASE=chat_history
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - DJANGO_API_URL=http://django:8001
+      - SECRET_KEY=${SECRET_KEY:-MY_JWT_SECRET_KEY}
+      - ALIYUN_ACCESS_KEY_SECRET=${ALIYUN_ACCESS_KEY_SECRET:-}
+      - LANGCHAIN_TRACING_V2=false
+    ports:
+      - "8000:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      django:
+        condition: service_started
+    volumes:
+      - ./backend:/app
+      - chroma_data:/app/data
+    networks:
+      - mindnote-network
+
+  # Vue 前端
+  frontend:
+    build:
+      context: ./front
+      dockerfile: Dockerfile
+    container_name: mindnote-frontend
+    environment:
+      - VITE_BACKEND_TARGET=http://backend:8000
+      - VITE_USER_TARGET=http://django:8001
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_started
+    volumes:
+      - ./front:/app
+      - /app/node_modules
+    networks:
+      - mindnote-network
+
+volumes:
+  mysql_data:
+  redis_data:
+  django_media:
+  chroma_data:
+
+networks:
+  mindnote-network:
+    driver: bridge
